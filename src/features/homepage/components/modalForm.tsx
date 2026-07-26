@@ -1,24 +1,33 @@
 "use client";
 
-import { useCourse } from "@/src/context/CourseContext";
+import { useDispatch } from "react-redux";
+import CourseService from "@/src/services/courseService";
+import {
+  courseAdded,
+  courseUpdated,
+  type CourseType,
+  type CreateCourseType,
+} from "@/src/store/redux/courseSlice";
+// import { useCourse } from "@/src/context/CourseContext";
 import { FC, useState } from "react";
+import type { AppDispatch } from "@/src/store/redux/store";
 
-interface CourseType {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  thumbImage: string;
+// interface CourseType {
+//   id: string;
+//   title: string;
+//   description: string;
+//   category: string;
+//   thumbImage: string;
 
-  instructorName: string;
-  instructorRole: string;
-  instructorCompany: string;
-  instructorImage: string;
+//   instructorName: string;
+//   instructorRole: string;
+//   instructorCompany: string;
+//   instructorImage: string;
 
-  rating: number;
-  totalReviews: number;
-  price: number;
-}
+//   rating: number;
+//   totalReviews: number;
+//   price: number;
+// }
 
 interface modalFormProps {
   handleCloseModal: () => void;
@@ -56,7 +65,7 @@ const getInitialFormData = (courseToEdit: CourseType | null) => {
 };
 
 const ModalForm: FC<modalFormProps> = ({ handleCloseModal, courseToEdit }) => {
-  const { addCourse, updateCourse } = useCourse();
+  // const { addCourse, updateCourse } = useCourse();
 
   const [formData, setFormData] = useState(() =>
     getInitialFormData(courseToEdit)
@@ -76,11 +85,12 @@ const ModalForm: FC<modalFormProps> = ({ handleCloseModal, courseToEdit }) => {
       [name]: value,
     }));
   };
+  const dispatch = useDispatch<AppDispatch>();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newCourse = {
+    const newCourse: CreateCourseType = {
       title: formData.title,
       description: formData.description,
       category: formData.category,
@@ -94,13 +104,26 @@ const ModalForm: FC<modalFormProps> = ({ handleCloseModal, courseToEdit }) => {
       totalReviews: courseToEdit ? courseToEdit.totalReviews : 0,
     };
 
+    // if (isEditMode && courseToEdit) {
+    //   updateCourse({
+    //     ...newCourse,
+    //     id: courseToEdit.id,
+    //   });
+    // } else {
+    //   addCourse(newCourse);
+    // }
+
     if (isEditMode && courseToEdit) {
-      updateCourse({
+      const updatedCourse = await CourseService.update({
         ...newCourse,
         id: courseToEdit.id,
       });
+
+      dispatch(courseUpdated(updatedCourse));
     } else {
-      addCourse(newCourse);
+      const createdCourse = await CourseService.create(newCourse);
+
+      dispatch(courseAdded(createdCourse));
     }
 
     handleCloseModal();

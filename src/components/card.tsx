@@ -3,7 +3,15 @@ import Image from "next/image";
 import { FC } from "react";
 import Button from "./Button";
 import { useAuth } from "../context/AuthContext";
-import { useCourse } from "../context/CourseContext";
+import {
+  courseDeleted,
+  setCourses,
+  type CourseType,
+} from "@/src/store/redux/courseSlice";
+import CourseService from "../services/courseService";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "../store/redux/store";
+// import { useCourse } from "../context/CourseContext";
 
 interface CardProps {
   id: string;
@@ -44,7 +52,27 @@ const Card: FC<CardProps> = ({
     return `Rp ${price}`;
   };
 
-  const { deleteCourse } = useCourse();
+  // const { deleteCourse } = useCourse();
+
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleDeleteCourse = async (id: string) => {
+    const isConfirmed = window.confirm(
+      "Apakah course ini yakin ingin dihapus?"
+    );
+
+    if (!isConfirmed) {
+      return;
+    }
+
+    try {
+      await CourseService.delete(id);
+
+      dispatch(courseDeleted(id));
+    } catch (error) {
+      console.error("Gagal menghapus course:", error);
+    }
+  };
 
   const { userLogin } = useAuth();
   return (
@@ -125,7 +153,7 @@ const Card: FC<CardProps> = ({
             </button>
             <button
               className="bg-red-600 hover:bg-red-700 py-2.5 px-6 rounded-md text-sm text-white mt-8 w-full mx-auto cursor-pointer"
-              onClick={() => deleteCourse(id)}
+              onClick={() => handleDeleteCourse(id)}
             >
               <Image
                 src={"/trash.svg"}

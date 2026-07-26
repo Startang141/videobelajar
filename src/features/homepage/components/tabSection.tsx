@@ -1,8 +1,13 @@
 "use client";
 import Card from "@/src/components/card";
 import Link from "next/link";
-import { FC, useState } from "react";
-import { useCourse } from "@/src/context/CourseContext";
+import { FC, useEffect, useState } from "react";
+import { setCourses, type CourseType } from "@/src/store/redux/courseSlice";
+
+import type { AppDispatch, RootState } from "@/src/store/redux/store";
+// import { useCourse } from "@/src/context/CourseContext";
+import { useDispatch, useSelector } from "react-redux";
+import CourseService from "@/src/services/courseService";
 
 const Tabs = [
   { id: 1, key: "All", text: "Semua Kelas", category: null },
@@ -16,20 +21,20 @@ const Tabs = [
   },
   { id: 5, key: "bisnis", text: "Bisnis", category: "bisnis" },
 ];
-interface CourseType {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  thumbImage: string;
-  instructorName: string;
-  instructorRole: string;
-  instructorCompany: string;
-  instructorImage: string;
-  rating: number;
-  totalReviews: number;
-  price: number;
-}
+// interface CourseType {
+//   id: string;
+//   title: string;
+//   description: string;
+//   category: string;
+//   thumbImage: string;
+//   instructorName: string;
+//   instructorRole: string;
+//   instructorCompany: string;
+//   instructorImage: string;
+//   rating: number;
+//   totalReviews: number;
+//   price: number;
+// }
 
 interface TabSectionProps {
   handleOpenEditModal: (course: CourseType) => void;
@@ -41,8 +46,24 @@ const TabSection: FC<TabSectionProps> = ({
   handleOpenDetailModal,
 }) => {
   const [isActive, setIsActive] = useState("All");
-  const { listCourse } = useCourse();
+  // const { listCourse } = useCourse();
+  const dispatch = useDispatch<AppDispatch>();
 
+  const listCourse = useSelector((state: RootState) => state.course.listCourse);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const data = await CourseService.getAll();
+        console.log("Data API:", data);
+        dispatch(setCourses(data));
+      } catch (error) {
+        console.error("Gagal mengambil data course:", error);
+      }
+    };
+
+    void fetchCourses();
+  }, [dispatch]);
   const activeTab = Tabs.find((tab) => tab.key === isActive);
 
   const filteredCourse =
