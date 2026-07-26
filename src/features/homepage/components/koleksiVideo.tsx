@@ -6,20 +6,18 @@ import { useState } from "react";
 import ModalAdd from "./modalForm";
 import ModalDetail from "./modalDetail";
 
-interface InstructorType {
-  name: string;
-  role: string;
-  company: string;
-  image: string;
-}
-
 interface CourseType {
-  id: number;
+  id: string;
   title: string;
   description: string;
   category: string;
   thumbImage: string;
-  instructor: InstructorType;
+
+  instructorName: string;
+  instructorRole: string;
+  instructorCompany: string;
+  instructorImage: string;
+
   rating: number;
   totalReviews: number;
   price: number;
@@ -96,10 +94,12 @@ const KoleksiVideo = () => {
       )}
       {showDetailModal && (
         <div className="fixed inset-0 z-50 bg-slate-800/50 flex items-center justify-center p-4 overflow-hidden">
-          <ModalDetail
-            handleCloseModal={handleCloseModalDetail}
-            courseToRead={courseToRead}
-          />
+          {courseToRead && (
+            <ModalDetail
+              handleCloseModal={handleCloseModalDetail}
+              courseToRead={courseToRead}
+            />
+          )}
         </div>
       )}
     </>

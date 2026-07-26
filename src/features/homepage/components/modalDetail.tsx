@@ -3,20 +3,18 @@
 import Image from "next/image";
 import { FC } from "react";
 
-interface InstructorType {
-  name: string;
-  role: string;
-  company: string;
-  image: string;
-}
-
 interface CourseType {
-  id: number;
+  id: string;
   title: string;
   description: string;
   category: string;
   thumbImage: string;
-  instructor: InstructorType;
+
+  instructorName: string;
+  instructorRole: string;
+  instructorCompany: string;
+  instructorImage: string;
+
   rating: number;
   totalReviews: number;
   price: number;
@@ -24,7 +22,7 @@ interface CourseType {
 
 interface modalDetailProps {
   handleCloseModal: () => void;
-  courseToRead: CourseType | null;
+  courseToRead: CourseType;
 }
 
 const ModalDetail: FC<modalDetailProps> = ({
