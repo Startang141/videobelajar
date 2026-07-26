@@ -16,20 +16,16 @@ const Tabs = [
   },
   { id: 5, key: "bisnis", text: "Bisnis", category: "bisnis" },
 ];
-interface InstructorType {
-  name: string;
-  role: string;
-  company: string;
-  image: string;
-}
-
 interface CourseType {
-  id: number;
+  id: string;
   title: string;
   description: string;
   category: string;
   thumbImage: string;
-  instructor: InstructorType;
+  instructorName: string;
+  instructorRole: string;
+  instructorCompany: string;
+  instructorImage: string;
   rating: number;
   totalReviews: number;
   price: number;
@@ -95,9 +91,9 @@ const TabSection: FC<TabSectionProps> = ({
                 title={data.title}
                 description={data.description}
                 thumbImage={data.thumbImage}
-                personImage={data.instructor.image}
-                personName={data.instructor.name}
-                role={data.instructor.role}
+                personImage={data.instructorImage}
+                personName={data.instructorName}
+                role={data.instructorRole}
                 price={data.price}
                 rating={data.rating}
                 totalReviews={data.totalReviews}

@@ -3,20 +3,18 @@
 import { useCourse } from "@/src/context/CourseContext";
 import { FC, useState } from "react";
 
-interface InstructorType {
-  name: string;
-  role: string;
-  company: string;
-  image: string;
-}
-
 interface CourseType {
-  id: number;
+  id: string;
   title: string;
   description: string;
   category: string;
   thumbImage: string;
-  instructor: InstructorType;
+
+  instructorName: string;
+  instructorRole: string;
+  instructorCompany: string;
+  instructorImage: string;
+
   rating: number;
   totalReviews: number;
   price: number;
@@ -48,10 +46,10 @@ const getInitialFormData = (courseToEdit: CourseType | null) => {
     description: courseToEdit.description,
     category: courseToEdit.category,
     thumbImage: courseToEdit.thumbImage,
-    instructorName: courseToEdit.instructor.name,
-    instructorRole: courseToEdit.instructor.role,
-    instructorCompany: courseToEdit.instructor.company,
-    instructorImage: courseToEdit.instructor.image,
+    instructorName: courseToEdit.instructorName,
+    instructorRole: courseToEdit.instructorRole,
+    instructorCompany: courseToEdit.instructorCompany,
+    instructorImage: courseToEdit.instructorImage,
     rating: String(courseToEdit.rating),
     price: String(courseToEdit.price),
   };
@@ -83,24 +81,24 @@ const ModalForm: FC<modalFormProps> = ({ handleCloseModal, courseToEdit }) => {
     e.preventDefault();
 
     const newCourse = {
-      id: courseToEdit ? courseToEdit.id : Date.now(),
       title: formData.title,
       description: formData.description,
       category: formData.category,
       thumbImage: formData.thumbImage,
-      instructor: {
-        name: formData.instructorName,
-        role: formData.instructorRole,
-        company: formData.instructorCompany,
-        image: formData.instructorImage,
-      },
+      instructorName: formData.instructorName,
+      instructorRole: formData.instructorRole,
+      instructorCompany: formData.instructorCompany,
+      instructorImage: formData.instructorImage,
       rating: Number(formData.rating),
       price: Number(formData.price),
       totalReviews: courseToEdit ? courseToEdit.totalReviews : 0,
     };
 
-    if (isEditMode) {
-      updateCourse(newCourse);
+    if (isEditMode && courseToEdit) {
+      updateCourse({
+        ...newCourse,
+        id: courseToEdit.id,
+      });
     } else {
       addCourse(newCourse);
     }

@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { useCourse } from "../context/CourseContext";
 
 interface CardProps {
-  id: number;
+  id: string;
   thumbImage: string;
   personImage: string;
   title: string;
