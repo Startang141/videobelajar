@@ -5,6 +5,7 @@ import Navbar from "../features/navbar";
 import { AuthProvider } from "../context/AuthContext";
 import { Toaster } from "sonner";
 import { CourseProvider } from "../context/CourseContext";
+import StoreProvider from "./StoreProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,13 +43,15 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${DMSans.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider>
-          <CourseProvider>
-            <Toaster richColors={true} position="top-center" />
-            <Navbar />
-            {children}
-          </CourseProvider>
-        </AuthProvider>
+        <StoreProvider>
+          <AuthProvider>
+            <CourseProvider>
+              <Toaster richColors={true} position="top-center" />
+              <Navbar />
+              {children}
+            </CourseProvider>
+          </AuthProvider>
+        </StoreProvider>
       </body>
     </html>
   );
